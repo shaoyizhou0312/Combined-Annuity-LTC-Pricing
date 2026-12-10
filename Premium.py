@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import math
-#
+
 def pv_annuity(B_annual, survival_years, i, r=0.06, min_years=10.0):
     # 1. Determine the actual payout period
     payout_years = max(min_years,survival_years)
@@ -103,9 +103,7 @@ def calculate_pool_premium(pool_df, total_n, inflation):
            "adl4":loaded_adl4,
            "combined":combined}
 
-# ==========================================
-# 1. 运行模拟
-# ==========================================
+# 1. Run Simulation
 df = pd.read_csv("synthetic_cohort.csv")
 total_n = len(df)
 
@@ -129,9 +127,7 @@ print("--- Simulation Results ---")
 for k, v in results_dict.items():
     print(f"{k}: Combined = ${v['combined']:,.2f} (Annuity = ${v['annuity']:,.2f})")
 
-# ==========================================
-# 2. 基础输出 (供之前的 premium_chart 画图)
-# ==========================================
+# 2. Basic Output (for general premium charts)
 plot_data_base = []
 plot_data_infl = []
 for k, v in results_dict.items():
@@ -150,10 +146,8 @@ for k, v in results_dict.items():
 pd.DataFrame(plot_data_base).to_csv("premium_results_base.csv", index=False)
 pd.DataFrame(plot_data_infl).to_csv("premium_results_infl.csv", index=False)
 
-# ==========================================
-# 3. 导出与论文 Table 3 对比的干净数据
-# ==========================================
-# 补全论文 Table 3 的数据（加上 All）
+# 3. Export Data for Table 3 Comparison (including "All")
+# Paper Table 3 data: [Annuity, 2+ADL, 4+ADL, Combined]
 paper_data = {
     "base": {
         "All": [139098, 15950, 3155, 158203],
@@ -173,7 +167,7 @@ for scenario in ["False", "True"]:
     for pool in ["All", "Current", "Minimal"]:  # 修改这里：加入了 All
         res = results_dict[f"{pool}_{scenario}"]
 
-        # 写入论文数据
+        # Paper data
         plot_rows.append({
             "Scenario": scen_key,
             "Pool": pool,
@@ -184,7 +178,7 @@ for scenario in ["False", "True"]:
             "Combined": paper_data[scen_key][pool][3]
         })
 
-        # 写入你的模拟数据
+        # Simulation data
         plot_rows.append({
             "Scenario": scen_key,
             "Pool": pool,
